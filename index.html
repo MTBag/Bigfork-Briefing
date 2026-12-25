@@ -42,7 +42,7 @@ function list(){
  <header><img src="${EPISODES[0].image}" alt="The Bigfork Briefing cover art">
  <h1>The Bigfork Briefing with Vern</h1>
  <p class="tag">A weekly hyperlocal podcast for Bigfork, Montana: high school sports, community events and issues, and the week ahead. New episodes every Monday.</p>
- <div class="btns"><a class="btn solid" href="${SPOT_SHOW}">Spotify</a><a class="btn" href="${APPLE}">Apple Podcasts</a><a class="btn" href="${RSS}">RSS</a></div></header>
+ <div class="btns"><a class="btn solid" href="${SPOT_SHOW}">Spotify</a><a class="btn" href="${APPLE}">Apple Podcasts</a><a class="btn" href="${RSS}">RSS</a><a class="btn" href="#/artwork">Episode artwork</a></div></header>
  ${EPISODES.map(e=>`<a class="ep" href="#/episode/${e.num}"><img src="${e.image}" alt=""><div>
    <h2>${esc(e.title)}</h2><div class="meta">Episode ${e.num} &middot; ${fmtDate(e.date)} &middot; ${fmtDur(e.duration)}</div>
    <p>${esc(e.description)}</p></div></a>`).join("")}
@@ -72,10 +72,25 @@ function submit(){
  <p class="center small">Form not loading? <a href="${FORM}">Open it in a new tab</a> or email <a href="mailto:BigforkVern@gmail.com">BigforkVern@gmail.com</a>.</p>`;
  window.scrollTo(0,0);
 }
+function artwork(){
+ document.getElementById("bar").style.display="";
+ document.getElementById("app").innerHTML=`
+ <p><a class="back" href="#/">&larr; All episodes</a></p>
+ <h1 class="center">Episode artwork</h1>
+ <p class="tag center">The cover art for every episode, newest first. Tap one to open that episode.</p>
+ <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px">
+ ${EPISODES.map(e=>`<a href="#/episode/${e.num}" style="text-decoration:none;color:inherit">
+   <img src="${e.image}" alt="Episode ${e.num} artwork" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block">
+   <div style="margin-top:8px;font-weight:600;font-size:14px;line-height:1.35">${esc(e.title)}</div>
+   <div class="meta">Episode ${e.num} &middot; ${fmtDate(e.date)}</div></a>`).join("")}
+ </div>`;
+ window.scrollTo(0,0);
+}
 function route(){
  const h=location.hash||"#/";
  if(h.startsWith("#/episode/")) detail(parseInt(h.split("/")[2],10));
  else if(h==="#/submit") submit();
+ else if(h==="#/artwork") artwork();
  else list();
 }
 addEventListener("hashchange",route); route();
