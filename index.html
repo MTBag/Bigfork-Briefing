@@ -36,6 +36,7 @@ iframe.form{width:100%;height:1100px;border:0;background:#fff;border-radius:12px
 <div class="burger"><button id="burgerBtn" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
 <nav class="menu" id="menu">
 <a href="#/">Episodes</a>
+<a href="#/about">About</a>
 <a href="#/artwork">Episode artwork</a>
 <a href="#/submit">Submit content</a>
 <a href="https://ko-fi.com/bigforkbriefing" target="_blank" rel="noopener">Support the show</a>
@@ -118,10 +119,29 @@ function artwork(){
  </div>`;
  window.scrollTo(0,0);
 }
+function about(){
+ document.getElementById("bar").style.display="";
+ document.getElementById("app").innerHTML=`
+ <p><a class="back" href="#/">&larr; All episodes</a></p>
+ <h1 class="center">About The Bigfork Briefing</h1>
+ <div class="notes">
+ <p>Every Monday morning, Vern spends about ten minutes catching you up on everything happening in Bigfork, Montana. From Viking and Valkyrie sports and school updates to community events, town decisions, and the week's weather, The Bigfork Briefing gives you the local news you actually need to start your week.</p>
+ <p>There's no national noise and no filler—just the scores, dates, and conversations that matter around Bigfork and the surrounding area, pulled from local sources and fact-checked before they ever hit the air.</p>
+ <p>New episodes drop every Monday right here on the site, as well as on Spotify and Apple Podcasts.</p>
+ <h3>Got a tip for the show?</h3>
+ <p>Whether you have a game score to report, an upcoming event to put on the calendar, or a local topic Vern should look into, send it to <a href="mailto:BigforkVern@gmail.com">BigforkVern@gmail.com</a> or drop a note on the <a href="#/submit">Submit page</a>.</p>
+ <h3>Own a local business?</h3>
+ <p>We love highlighting the people and shops that make Bigfork tick. If you're interested in having your business spotlighted on The Bigfork Briefing—whether you're opening something new, hosting an event, or just want to get your name in front of local listeners—send a note to <a href="mailto:BigforkVern@gmail.com">BigforkVern@gmail.com</a>.</p>
+ <h3>Want to start a show like this?</h3>
+ <p>Do you have a town, hobby, or local cause that deserves its own short, consistent briefing? If you'd like to set up a podcast like this one—whether you're just exploring the idea or ready to get started—reach out at <a href="mailto:BigforkVern@gmail.com">BigforkVern@gmail.com</a>.</p>
+ </div>`;
+ window.scrollTo(0,0);
+}
 function route(){
  const h=location.hash||"#/";
  if(h.startsWith("#/episode/")) detail(parseInt(h.split("/")[2],10));
  else if(h==="#/submit") submit();
+ else if(h==="#/about") about();
  else if(h==="#/artwork") artwork();
  else list();
 }
