@@ -11,6 +11,7 @@ h1{font-size:30px;margin:16px 0 6px}.tag{color:var(--mut);margin:0 auto 18px;max
 .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:26px}
 .btn{display:inline-block;padding:9px 16px;border:1px solid var(--acc);border-radius:999px;color:var(--acc);text-decoration:none;font-weight:600;font-size:14px;background:var(--card)}
 .btn.solid{background:var(--acc);color:#fff}
+button.btn{cursor:pointer;font-family:inherit}.sharewrap{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}.sharemenu{display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:center}.sharemenu[hidden]{display:none}
 .ep{display:flex;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;cursor:pointer;text-decoration:none;color:inherit}
 .ep img{width:132px;height:132px;border-radius:10px;object-fit:cover;flex:none}
 .ep h2{font-size:17px;margin:2px 0 4px;line-height:1.3}.meta{color:var(--mut);font-size:13px;margin-bottom:6px}
@@ -60,13 +61,24 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&qu
 const linkify=(t,links,num)=>{let s=esc(t);(links||[]).forEach(l=>{const ph=esc(l.phrase);const i=s.indexOf(ph);if(i>=0){const ext=l.url.startsWith("http");s=s.slice(0,i)+`<a data-goatcounter-click="click-ref-ep${num}" href="${l.url}"${ext?' target="_blank" rel="noopener"':""}>`+ph+"</a>"+s.slice(i+ph.length)}});return s};
 const fmtDate=d=>new Date(d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
 const fmtDur=d=>{const p=d.split(":").map(Number);return (p[0]?p[0]+" hr ":"")+p[1]+" min"};
+const shareHTML=(url,text)=>`<span class="sharewrap"><button type="button" class="btn sharebtn" data-goatcounter-click="click-share" data-share-url="${url}" data-share-text="${esc(text)}">Share</button><span class="sharemenu" hidden><button type="button" class="btn copybtn" data-goatcounter-click="click-share-copy">Copy link</button><a class="btn" data-goatcounter-click="click-share-facebook" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}">Share on Facebook</a></span></span>`;
+document.addEventListener("click",async ev=>{
+ const copy=ev.target.closest(".copybtn");
+ if(copy){const url=copy.closest(".sharewrap").querySelector(".sharebtn").dataset.shareUrl;
+  try{await navigator.clipboard.writeText(url)}catch(e){const t=document.createElement("textarea");t.value=url;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}
+  copy.textContent="Link copied";setTimeout(()=>copy.textContent="Copy link",2000);return}
+ const b=ev.target.closest(".sharebtn"); if(!b)return;
+ const url=b.dataset.shareUrl,text=b.dataset.shareText;
+ if(navigator.share){try{await navigator.share({title:"The Bigfork Briefing with Vern",text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+ const menu=b.parentElement.querySelector(".sharemenu"); menu.hidden=!menu.hidden;
+});
 function list(){
  document.getElementById("bar").style.display="";
  document.getElementById("app").innerHTML=`
  <header><img src="${EPISODES[0].image}" alt="The Bigfork Briefing cover art">
  <h1>The Bigfork Briefing</h1>
  <p class="tag">A weekly hyperlocal podcast for Bigfork, Montana: high school sports, community events and issues, and the week ahead. New episodes every Monday.</p>
- <div class="btns"><a class="btn solid" data-goatcounter-click="click-spotify-show" href="${SPOT_SHOW}">Spotify</a><a class="btn" data-goatcounter-click="click-apple-show" href="${APPLE}">Apple Podcasts</a><a class="btn" data-goatcounter-click="click-rss" href="${RSS}">RSS</a><a class="btn" href="#/artwork">Episode artwork</a><a class="btn" data-goatcounter-click="click-support" href="#/support">Support the Show</a></div></header>
+ <div class="btns"><a class="btn solid" data-goatcounter-click="click-spotify-show" href="${SPOT_SHOW}">Spotify</a><a class="btn" data-goatcounter-click="click-apple-show" href="${APPLE}">Apple Podcasts</a><a class="btn" data-goatcounter-click="click-rss" href="${RSS}">RSS</a><a class="btn" href="#/artwork">Episode artwork</a><a class="btn" data-goatcounter-click="click-support" href="#/support">Support the Show</a>${shareHTML("https://bigforkbriefing.com/","The Bigfork Briefing with Vern — a weekly podcast for Bigfork, Montana. New episodes every Monday.")}</div></header>
  <input id="q" type="search" placeholder="Search episodes and transcripts" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid #ccc;font-size:16px;margin:6px 0 14px;box-sizing:border-box">
  <div id="results">${EPISODES.map(e=>`<a class="ep" href="#/episode/${e.num}"><img src="${e.image}" alt=""><div>
    <h2>${esc(e.title)}</h2><div class="meta">Episode ${e.num} &middot; ${fmtDate(e.date)} &middot; ${fmtDur(e.duration)}</div>
@@ -92,7 +104,7 @@ function detail(n){
  <img class="art" src="${e.image}" alt="Episode ${e.num} artwork">
  <h2>${esc(e.title)}</h2><div class="meta">Episode ${e.num} &middot; ${fmtDate(e.date)} &middot; ${fmtDur(e.duration)}</div>
  ${player}
- <div class="btns"><a class="btn solid" data-goatcounter-click="click-spotify-ep${e.num}" href="${spotLink}">Listen on Spotify</a><a class="btn" data-goatcounter-click="click-apple-ep${e.num}" href="${APPLE}">Apple Podcasts</a></div>
+ <div class="btns"><a class="btn solid" data-goatcounter-click="click-spotify-ep${e.num}" href="${spotLink}">Listen on Spotify</a><a class="btn" data-goatcounter-click="click-apple-ep${e.num}" href="${APPLE}">Apple Podcasts</a>${shareHTML("https://bigforkbriefing.com/#/episode/"+e.num,"The Bigfork Briefing with Vern: "+e.title)}</div>
  <h3>Show notes</h3><div class="notes">${esc(e.description)}</div>${EXTRA[e.num]&&EXTRA[e.num].links&&!EXTRA[e.num].inlineLinks?`<h3>Links from this episode</h3><ul class="reflinks">${EXTRA[e.num].links.map(l=>`<li><a data-goatcounter-click="click-ref-ep${e.num}" href="${l.url}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join("")}</ul>`:""}${EXTRA[e.num]&&EXTRA[e.num].transcript?`<h3>Full transcript</h3><div class="notes">${linkify(EXTRA[e.num].transcript,EXTRA[e.num].inlineLinks,e.num)}</div>`:""}</div>`;
  window.scrollTo(0,0);
 }
@@ -135,7 +147,8 @@ function about(){
  <p>We love highlighting the people and shops that make Bigfork tick. If you're interested in having your business spotlighted on The Bigfork Briefing—whether you're opening something new, hosting an event, or just want to get your name in front of local listeners—send a note to <a href="mailto:BigforkVern@gmail.com">BigforkVern@gmail.com</a>.</p>
  <h3>Want to start a show like this?</h3>
  <p>Do you have a town, hobby, or local cause that deserves its own short, consistent briefing? If you'd like to set up a podcast like this one—whether you're just exploring the idea or ready to get started—reach out at <a href="mailto:BigforkVern@gmail.com">BigforkVern@gmail.com</a>.</p>
- </div>`;
+ </div>
+ <div class="btns">${shareHTML("https://bigforkbriefing.com/","The Bigfork Briefing with Vern — a weekly podcast for Bigfork, Montana. New episodes every Monday.")}</div>`;
  window.scrollTo(0,0);
 }
 function support(){
@@ -155,7 +168,8 @@ function support(){
  <p>If the Briefing saves you time, keeps you in the loop, or just makes your Monday a little better, consider supporting it financially. There is no set price. You decide what it is worth to you, whether that is a one-time contribution or a little each month.</p>
  <p style="text-align:center;margin:22px 0"><a class="btn solid" data-goatcounter-click="click-kofi" href="https://ko-fi.com/bigforkbriefing" target="_blank" rel="noopener">Support on Ko-fi</a></p>
  <p>Every bit of time, talent, and treasure goes right back into keeping the Briefing going. Thank you for listening, and for being part of it.</p>
- </div>`;
+ </div>
+ <div class="btns">${shareHTML("https://bigforkbriefing.com/support","Support The Bigfork Briefing with Vern with your time, talent, or treasure.")}</div>`;
  window.scrollTo(0,0);
 }
 function route(){
